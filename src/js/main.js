@@ -2,16 +2,25 @@ import {initialPosition, pieces_src} from "./constantas.js"
 import {getPossibleMoves } from "./moves.js";
 import {positionToFen, fenToPosition} from "./fen.js";
 import {getStockfish} from "./stockfish.js"
+import {getBestMove} from "./getBestMove.js";
 
 const chessboard = document.querySelector('.chessboard');
 const turnDOM = document.querySelector('.turn')
 const position = [...initialPosition] 
+const isStockFishSwitcher = document.querySelector('#isStockfish')
 
+let isStockFish = false
 let turn = 'W'
 let activeSquare = null
 let possibleMoves = []
 let fullTurns = 1
 let halfTurns = 0
+let fen = positionToFen(position, halfTurns, fullTurns, turn)
+
+
+// isStockFishSwitcher.addEventListener('change', event => {
+//     console.log(event)
+// })
 
 function drawChessboard () {
     chessboard.innerHTML = ''
@@ -95,9 +104,25 @@ function drawChessboard () {
                             fullTurns += 1
                         }
                         
-                        const fen = positionToFen(position, halfTurns, fullTurns, turn)
-                        getStockfish(fen)
                         possibleMoves.length = 0
+
+                        fen = positionToFen(position, halfTurns, fullTurns, turn)                    
+                        getStockfish(fen).then(data => {
+                            const bestMove = getBestMove(data);
+                                position[bestMove.to.row][bestMove.to.col] = position[bestMove.from.row][bestMove.from.col]
+                                
+                                position[bestMove.from.row][bestMove.from.col] = '.'
+                            
+                            if(turn === 'W') {
+                                turn = 'b'
+                            } else {
+                                turn = 'W'
+                                fullTurns += 1
+                            }
+
+                            drawChessboard()
+                        })
+
                     }
                 }
 

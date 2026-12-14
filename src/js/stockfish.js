@@ -1,13 +1,5 @@
 export async function getStockfish(fen) {
-    const response = await fetch('https://chess-api.com/v1', {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-            fen: fen
-        })
-    })
+    const response = await fetch(`https://stockfish.online/api/s/v2.php?fen=${fen}&depth=12`)
 
     const data = await response.json()
 
